@@ -1,3 +1,4 @@
+using BookReviews.Web.Models;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
@@ -11,6 +12,92 @@ public static class SeedData
         var db = services.GetRequiredService<ApplicationDbContext>();
         await db.Database.MigrateAsync();
 
+        // Step 1B. Books Exist
+        if (await db.Books.AnyAsync())
+        {
+            return;
+        }
+        db.Books.AddRange(
+            new Book 
+            {
+                Id = 1,
+                Title = "Κουστούμι στο χώμα",
+                Author = "Ιωάννα Καρυστιάνη",
+                PublishedYear = 2000, 
+                Genre = "Drama" 
+            },
+            new Book 
+            { 
+                Id = 2,
+                Title = "Ο αιώνας των λαβυρίνθων",
+                Author = "Ρέα Γαλανάκη",
+                PublishedYear = 2002,
+                Genre = "Historical fiction" 
+            },
+            new Book 
+            {
+                Id = 3,
+                Title = "Γιατί σκότωσα την καλύτερή μου φίλη",
+                Author = "Αμάντα Μιχαλοπούλου",
+                PublishedYear = 2003,
+                Genre = "Coming-of-age" 
+            },
+            new Book 
+            {
+                Id = 4,
+                Title = "Αηδονόπιτα",
+                Author = "Ισίδωρος Ζουργός",
+                PublishedYear = 2008,
+                Genre = "Historical fiction" 
+            },
+            new Book 
+            {
+                Id = 5,
+                Title = "Ληξιπρόθεσμα δάνεια",
+                Author = "Πέτρος Μάρκαρης",
+                PublishedYear = 2010,
+                Genre = "Crime"
+            },
+            new Book 
+            {
+                Id = 6,
+                Title = "Χορεύουν οι ελέφαντες",
+                Author = "Σοφία Νικολαΐδου",
+                PublishedYear = 2012,
+                Genre = "Political fiction"
+            },
+            new Book 
+            {
+                Id = 7,
+                Title = "Μάρτυς μου ο Θεός",
+                Author = "Μάκης Τσίτας",
+                PublishedYear = 2013,
+                Genre = "Satire"
+            },
+            new Book 
+            {
+                Id = 8,
+                Title = "Το βιβλίο της Κατερίνας",
+                Author = "Αύγουστος Κορτώ",
+                PublishedYear = 2013,
+                Genre = "Biographical fiction" 
+            },
+            new Book 
+            {
+                Id = 9,  Title = "Γκιακ",
+                Author = "Δημοσθένης Παπαμάρκος",
+                PublishedYear = 2014,
+                Genre = "Short stories"
+            },
+            new Book 
+            {
+                Id = 10, Title = "Νίκη",
+                Author = "Χρήστος Χωμενίδης",
+                PublishedYear = 2014,
+                Genre = "Historical fiction"
+            }
+        );
+        await db.SaveChangesAsync();
         // Step 2. Admin role, exists?
         var roleManager = services.GetRequiredService<RoleManager<IdentityRole>>();
         if (!await roleManager.RoleExistsAsync(AppRoles.Admin))
