@@ -1,29 +1,24 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.Rendering;
-using Microsoft.EntityFrameworkCore;
 using BookReviews.Web.Data;
 using BookReviews.Web.Models;
+using BookReviews.Web.Services;
 using Microsoft.AspNetCore.Authorization;
 
 namespace BookReviews.Web.Controllers
 {
     public class BooksController : Controller
     {
-        private readonly ApplicationDbContext _context;
+        private readonly IBookService _books;
 
-        public BooksController(ApplicationDbContext context)
+        public BooksController(IBookService books)
         {
-            _context = context;
+            _books = books;
         }
 
         // GET: Books
         public async Task<IActionResult> Index()
         {
-            return View(await _context.Books.ToListAsync());
+            return View(await _books.GetAllAsync());
         }
 
         // GET: Books/Details/5
@@ -34,8 +29,7 @@ namespace BookReviews.Web.Controllers
                 return NotFound();
             }
 
-            var book = await _context.Books
-                .FirstOrDefaultAsync(m => m.Id == id);
+            var book = await _books.GetByIdAsync(id.Value);
             if (book == null)
             {
                 return NotFound();
@@ -61,8 +55,7 @@ namespace BookReviews.Web.Controllers
         {
             if (ModelState.IsValid)
             {
-                _context.Add(book);
-                await _context.SaveChangesAsync();
+                await _books.CreateAsync(book);
                 return RedirectToAction(nameof(Index));
             }
             return View(book);
@@ -77,7 +70,7 @@ namespace BookReviews.Web.Controllers
                 return NotFound();
             }
 
-            var book = await _context.Books.FindAsync(id);
+            var book = await _books.GetByIdAsync(id.Value);
             if (book == null)
             {
                 return NotFound();
@@ -100,22 +93,7 @@ namespace BookReviews.Web.Controllers
 
             if (ModelState.IsValid)
             {
-                try
-                {
-                    _context.Update(book);
-                    await _context.SaveChangesAsync();
-                }
-                catch (DbUpdateConcurrencyException)
-                {
-                    if (!BookExists(book.Id))
-                    {
-                        return NotFound();
-                    }
-                    else
-                    {
-                        throw;
-                    }
-                }
+                if (!await _books.UpdateAsync(id, book)) return NotFound();
                 return RedirectToAction(nameof(Index));
             }
             return View(book);
@@ -130,8 +108,7 @@ namespace BookReviews.Web.Controllers
                 return NotFound();
             }
 
-            var book = await _context.Books
-                .FirstOrDefaultAsync(m => m.Id == id);
+            var book = await _books.GetByIdAsync(id.Value);
             if (book == null)
             {
                 return NotFound();
@@ -146,19 +123,8 @@ namespace BookReviews.Web.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
-            var book = await _context.Books.FindAsync(id);
-            if (book != null)
-            {
-                _context.Books.Remove(book);
-            }
-
-            await _context.SaveChangesAsync();
+            if (!await _books.DeleteAsync(id)) return NotFound();
             return RedirectToAction(nameof(Index));
-        }
-
-        private bool BookExists(int id)
-        {
-            return _context.Books.Any(e => e.Id == id);
         }
     }
 }
