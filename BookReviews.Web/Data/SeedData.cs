@@ -29,21 +29,42 @@ public static class SeedData
 
         // Step 4. Find the user by email; if not found, create it
         var userManager = services.GetRequiredService<UserManager<IdentityUser>>();
-        var admin = await userManager.FindByEmailAsync(email);
-        if (admin is null)
-        {
-            admin = new IdentityUser { UserName = email, Email = email, EmailConfirmed = true };
-            var result = await userManager.CreateAsync(admin, password);
-            if (!result.Succeeded)
-            {
-                var errors = string.Join(" ", result.Errors.Select(e => e.Description));
-                throw new InvalidOperationException($"Could not create the admin user: {errors}");
-            }
-        }
+        var admin = await EnsureUserAsync(userManager, email, password);
 
         if (!await userManager.IsInRoleAsync(admin, AppRoles.Admin))
         {
             await userManager.AddToRoleAsync(admin, AppRoles.Admin);
         }
+
+        // Step 5. Normal users (no role)
+        foreach (var user in config.GetSection("Seed:Users").GetChildren())
+        {
+            var userEmail = user["Email"];
+            var userPassword = user["Password"];
+            if (string.IsNullOrEmpty(userEmail) || string.IsNullOrEmpty(userPassword)) continue;
+
+            await EnsureUserAsync(userManager, userEmail, userPassword);
+        }
+    }
+
+    private static async Task<IdentityUser> EnsureUserAsync(UserManager<IdentityUser> userManager, string email, string password)
+    {
+        var user = await userManager.FindByEmailAsync(email);
+        if (user == null)
+        {
+            user = new IdentityUser
+            {
+                UserName = email,
+                Email  = email,
+                EmailConfirmed = true
+            };
+            var result = await userManager.CreateAsync(user, password);
+            if (!result.Succeeded)
+            {
+                var errors = string.Join(" ", result.Errors.Select(e => e.Description));
+                throw new InvalidOperationException($"Could not create {email}: {errors}");
+            }
+        }
+        return user;
     }
 }
