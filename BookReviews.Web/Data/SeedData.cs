@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore;
 namespace BookReviews.Web.Data;
 
 public static class SeedData
-{   
+{
     public static async Task InitializeAsync(IServiceProvider services)
     {
         // Step 1. Migrate
@@ -13,44 +13,42 @@ public static class SeedData
         await db.Database.MigrateAsync();
 
         // Step 1B. Books Exist
-        if (await db.Books.AnyAsync())
+        if (!await db.Books.AnyAsync())
         {
-            return;
-        }
-        db.Books.AddRange(
-            new Book 
+            db.Books.AddRange(
+            new Book
             {
                 Id = 1,
                 Title = "Κουστούμι στο χώμα",
                 Author = "Ιωάννα Καρυστιάνη",
-                PublishedYear = 2000, 
-                Genre = "Drama" 
+                PublishedYear = 2000,
+                Genre = "Drama"
             },
-            new Book 
-            { 
+            new Book
+            {
                 Id = 2,
                 Title = "Ο αιώνας των λαβυρίνθων",
                 Author = "Ρέα Γαλανάκη",
                 PublishedYear = 2002,
-                Genre = "Historical fiction" 
+                Genre = "Historical fiction"
             },
-            new Book 
+            new Book
             {
                 Id = 3,
                 Title = "Γιατί σκότωσα την καλύτερή μου φίλη",
                 Author = "Αμάντα Μιχαλοπούλου",
                 PublishedYear = 2003,
-                Genre = "Coming-of-age" 
+                Genre = "Coming-of-age"
             },
-            new Book 
+            new Book
             {
                 Id = 4,
                 Title = "Αηδονόπιτα",
                 Author = "Ισίδωρος Ζουργός",
                 PublishedYear = 2008,
-                Genre = "Historical fiction" 
+                Genre = "Historical fiction"
             },
-            new Book 
+            new Book
             {
                 Id = 5,
                 Title = "Ληξιπρόθεσμα δάνεια",
@@ -58,7 +56,7 @@ public static class SeedData
                 PublishedYear = 2010,
                 Genre = "Crime"
             },
-            new Book 
+            new Book
             {
                 Id = 6,
                 Title = "Χορεύουν οι ελέφαντες",
@@ -66,7 +64,7 @@ public static class SeedData
                 PublishedYear = 2012,
                 Genre = "Political fiction"
             },
-            new Book 
+            new Book
             {
                 Id = 7,
                 Title = "Μάρτυς μου ο Θεός",
@@ -74,30 +72,34 @@ public static class SeedData
                 PublishedYear = 2013,
                 Genre = "Satire"
             },
-            new Book 
+            new Book
             {
                 Id = 8,
                 Title = "Το βιβλίο της Κατερίνας",
                 Author = "Αύγουστος Κορτώ",
                 PublishedYear = 2013,
-                Genre = "Biographical fiction" 
+                Genre = "Biographical fiction"
             },
-            new Book 
+            new Book
             {
-                Id = 9,  Title = "Γκιακ",
+                Id = 9,
+                Title = "Γκιακ",
                 Author = "Δημοσθένης Παπαμάρκος",
                 PublishedYear = 2014,
                 Genre = "Short stories"
             },
-            new Book 
+            new Book
             {
-                Id = 10, Title = "Νίκη",
+                Id = 10,
+                Title = "Νίκη",
                 Author = "Χρήστος Χωμενίδης",
                 PublishedYear = 2014,
                 Genre = "Historical fiction"
             }
         );
-        await db.SaveChangesAsync();
+            await db.SaveChangesAsync();
+        }
+
         // Step 2. Admin role, exists?
         var roleManager = services.GetRequiredService<RoleManager<IdentityRole>>();
         if (!await roleManager.RoleExistsAsync(AppRoles.Admin))
@@ -142,7 +144,7 @@ public static class SeedData
             user = new IdentityUser
             {
                 UserName = email,
-                Email  = email,
+                Email = email,
                 EmailConfirmed = true
             };
             var result = await userManager.CreateAsync(user, password);
