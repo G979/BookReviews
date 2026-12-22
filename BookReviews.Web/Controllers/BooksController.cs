@@ -4,17 +4,22 @@ using BookReviews.Web.Models;
 using BookReviews.Web.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.AspNetCore.Identity;
 
 namespace BookReviews.Web.Controllers
 {
     public class BooksController : Controller
     {
         private readonly IBookService _books;
+        private readonly IReviewService _reviews;
+        private readonly UserManager<IdentityUser> _userManager;
         private const int PageSize = 5;
 
-        public BooksController(IBookService books)
+        public BooksController(IBookService books, IReviewService reviews, UserManager<IdentityUser> userManager)
         {
             _books = books;
+            _reviews = reviews;
+            _userManager = userManager;
         }
 
         // GET: Books
@@ -49,7 +54,13 @@ namespace BookReviews.Web.Controllers
                 return NotFound();
             }
 
-            return View(book);
+                var viewModel = new BookDetailsViewModel
+            {
+                Book = book,
+                Reviews = await _reviews.GetForBookAsync(book.Id),
+                CurrentUserId = _userManager.GetUserId(User)
+            };
+            return View(viewModel);
         }
 
         // GET: Books/Create

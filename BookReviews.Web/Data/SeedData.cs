@@ -141,12 +141,12 @@ public static class SeedData
             var maria = reviewers[1];
             var reviews = new List<Review>
             {
-                new Review { BookId = 1,  UserId = george.Id, Rating = 5, Content = "A powerful story.", DateCreated = DateTime.UtcNow.AddDays(-5) },
-                new Review { BookId = 2,  UserId = george.Id, Rating = 4, Content = "Well paced, with a great ending.", DateCreated = DateTime.UtcNow.AddDays(-12) },
-                new Review { BookId = 3,  UserId = maria.Id,  Rating = 3, Content = "Good ideas, but the middle drags a bit.", DateCreated = DateTime.UtcNow.AddDays(-20) },
-                new Review { BookId = 5,  UserId = maria.Id,  Rating = 5, Content = "Couldn't put it down. Highly recommended.", DateCreated = DateTime.UtcNow.AddDays(-30) },
-                new Review { BookId = 7,  UserId = george.Id,  Rating = 2, Content = "Not for me. The characters felt flat.", DateCreated = DateTime.UtcNow.AddDays(-45) },
-                new Review { BookId = 10, UserId = maria.Id,  Rating = 4, Content = "Beautiful writing and a memorable setting.", DateCreated = DateTime.UtcNow.AddDays(-60) }
+                new Review { BookId = 1,  UserId = george.Id, Rating = 5, Content = "Μια δυνατή ιστορία.", DateCreated = DateTime.UtcNow.AddDays(-5) },
+                new Review { BookId = 2,  UserId = george.Id, Rating = 4, Content = "Καλός ρυθμός και υπέροχο φινάλε.", DateCreated = DateTime.UtcNow.AddDays(-12) },
+                new Review { BookId = 3,  UserId = maria.Id,  Rating = 3, Content = "Ενδιαφέρουσες ιδέες, αλλά η μέση κουράζει λίγο.", DateCreated = DateTime.UtcNow.AddDays(-20) },
+                new Review { BookId = 5,  UserId = maria.Id,  Rating = 5, Content = "Δεν μπορούσα να το αφήσω από τα χέρια μου. Το προτείνω ανεπιφύλακτα.", DateCreated = DateTime.UtcNow.AddDays(-30) },
+                new Review { BookId = 7,  UserId = george.Id,  Rating = 2, Content = "Δεν με κέρδισε. Οι χαρακτήρες μου φάνηκαν επίπεδοι.", DateCreated = DateTime.UtcNow.AddDays(-45) },
+                new Review { BookId = 10, UserId = maria.Id,  Rating = 4, Content = "Όμορφη γραφή και αξέχαστο σκηνικό.", DateCreated = DateTime.UtcNow.AddDays(-60) }
             };
             db.Reviews.AddRange(reviews);
             await db.SaveChangesAsync();

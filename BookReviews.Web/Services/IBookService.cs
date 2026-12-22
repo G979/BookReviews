@@ -2,7 +2,9 @@ using BookReviews.Web.Models;
 
 namespace BookReviews.Web.Services;
 
+
 public interface IBookService
+
 {
     Task<List<string>> GetGenresAsync();
     Task<PaginatedList<Book>> SearchAsync(string? searchString, string? bookGenre, int? year, string? sortOrder, int pageNumber, int pageSize);
