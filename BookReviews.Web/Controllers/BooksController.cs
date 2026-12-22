@@ -3,6 +3,7 @@ using BookReviews.Web.Data;
 using BookReviews.Web.Models;
 using BookReviews.Web.Services;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace BookReviews.Web.Controllers
 {
@@ -16,9 +17,20 @@ namespace BookReviews.Web.Controllers
         }
 
         // GET: Books
-        public async Task<IActionResult> Index()
+        public async Task<IActionResult> Index(string? bookGenre, string? searchString, int? year)
         {
-            return View(await _books.GetAllAsync());
+            var genres = await _books.GetGenresAsync();
+            var books = await _books.SearchAsync(searchString, bookGenre, year);
+
+            var bookGenreVM = new BookGenreViewModel
+            {
+                Genres = new SelectList(genres),
+                Books = books,
+                BookGenre = bookGenre,
+                SearchString = searchString,
+                Year = year
+            };
+            return View(bookGenreVM);
         }
 
         // GET: Books/Details/5

@@ -29,12 +29,34 @@ public class BookService : IBookService
         return true;
     }
 
-    public async Task<List<Book>> GetAllAsync()
+    public async Task<List<string>> GetGenresAsync()
     {
-        return await _context.Books
-            .AsNoTracking()
-            .OrderBy(b => b.Title)
-            .ToListAsync();
+        var genreQuery = from m in _context.Books
+                            select m.Genre;
+
+        return await genreQuery.Distinct().OrderBy(g => g).ToListAsync();
+    }
+
+    public async Task<List<Book>> SearchAsync(string? searchString, string? bookGenre, int? year)
+    {
+        var books = from m in _context.Books
+                        select m;
+
+        if (!string.IsNullOrEmpty(searchString))
+        {
+            books = books.Where(s => s.Title.Contains(searchString));
+        }
+
+        if (!string.IsNullOrEmpty(bookGenre))
+        {
+            books = books.Where(x => x.Genre == bookGenre);
+        }
+
+        if (year.HasValue)
+        {
+            books = books.Where(x => x.PublishedYear == year);
+        }
+        return await books.ToListAsync();
     }
 
     public async Task<Book?> GetByIdAsync(int id)
