@@ -125,14 +125,31 @@ public static class SeedData
             await userManager.AddToRoleAsync(admin, AppRoles.Admin);
         }
 
+        var reviewers = new List<IdentityUser>();
+
         // Step 5. Normal users (no role)
         foreach (var user in config.GetSection("Seed:Users").GetChildren())
         {
             var userEmail = user["Email"];
             var userPassword = user["Password"];
             if (string.IsNullOrEmpty(userEmail) || string.IsNullOrEmpty(userPassword)) continue;
-
-            await EnsureUserAsync(userManager, userEmail, userPassword);
+            reviewers.Add(await EnsureUserAsync(userManager, userEmail, userPassword));
+        }
+        if (reviewers.Count >= 2 && !await db.Reviews.AnyAsync()) 
+        {
+            var george = reviewers[0];
+            var maria = reviewers[1];
+            var reviews = new List<Review>
+            {
+                new Review { BookId = 1,  UserId = george.Id, Rating = 5, Content = "A powerful story.", DateCreated = DateTime.UtcNow.AddDays(-5) },
+                new Review { BookId = 2,  UserId = george.Id, Rating = 4, Content = "Well paced, with a great ending.", DateCreated = DateTime.UtcNow.AddDays(-12) },
+                new Review { BookId = 3,  UserId = maria.Id,  Rating = 3, Content = "Good ideas, but the middle drags a bit.", DateCreated = DateTime.UtcNow.AddDays(-20) },
+                new Review { BookId = 5,  UserId = maria.Id,  Rating = 5, Content = "Couldn't put it down. Highly recommended.", DateCreated = DateTime.UtcNow.AddDays(-30) },
+                new Review { BookId = 7,  UserId = george.Id,  Rating = 2, Content = "Not for me. The characters felt flat.", DateCreated = DateTime.UtcNow.AddDays(-45) },
+                new Review { BookId = 10, UserId = maria.Id,  Rating = 4, Content = "Beautiful writing and a memorable setting.", DateCreated = DateTime.UtcNow.AddDays(-60) }
+            };
+            db.Reviews.AddRange(reviews);
+            await db.SaveChangesAsync();
         }
     }
 
