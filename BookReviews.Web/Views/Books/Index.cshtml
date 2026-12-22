@@ -20,6 +20,14 @@
 
         <label>Title: <input type="text" asp-for="SearchString" /></label>
         <label>Year: <input type="number" asp-for="Year" /></label>
+        <label>Sort:
+            <select asp-for="SortOrder">
+                <option value="">Title A–Z</option>
+                <option value="title_desc">Title Z–A</option>
+                <option value="year_desc">Newest first</option>
+                <option value="year">Oldest first</option>
+            </select>
+        </label>
         <input type="submit" value="Filter" />
         <a asp-action="Index">Clear</a>
     </p>
@@ -61,11 +69,40 @@
                     @if (User.IsInRole(AppRoles.Admin))
                     {
                         <a asp-action="Edit" asp-route-id="@item.Id">Edit</a>
-                        <a asp-action="Details" asp-route-id="@item.Id">Details</a>
+                        <a asp-action="Delete" asp-route-id="@item.Id">Delete</a>
                     }
-                    <a asp-action="Delete" asp-route-id="@item.Id">Delete</a>
+                    <a asp-action="Details" asp-route-id="@item.Id">Details</a>
                 </td>
             </tr>
     }
     </tbody>
 </table>
+@if (Model.Books!.Count == 0)
+{
+    <p>No books match your filters.</p>
+}
+else
+{
+    var prevDisabled = !Model.Books.HasPreviousPage ? "disabled" : "";
+    var nextDisabled = !Model.Books.HasNextPage ? "disabled" : "";
+
+    <a asp-action="Index"
+       asp-route-pageNumber="@(Model.Books.PageIndex - 1)"
+       asp-route-searchString="@Model.SearchString"
+       asp-route-bookGenre="@Model.BookGenre"
+       asp-route-year="@Model.Year"
+       asp-route-sortOrder="@Model.SortOrder"
+       class="btn btn-outline-secondary @prevDisabled">
+        Previous
+    </a>
+    <span>Page @Model.Books.PageIndex of @Model.Books.TotalPages</span>
+    <a asp-action="Index"
+       asp-route-pageNumber="@(Model.Books.PageIndex + 1)"
+       asp-route-searchString="@Model.SearchString"
+       asp-route-bookGenre="@Model.BookGenre"
+       asp-route-year="@Model.Year"
+       asp-route-sortOrder="@Model.SortOrder"
+       class="btn btn-outline-secondary @nextDisabled">
+        Next
+    </a>
+}

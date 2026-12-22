@@ -37,8 +37,12 @@ public class BookService : IBookService
         return await genreQuery.Distinct().OrderBy(g => g).ToListAsync();
     }
 
-    public async Task<List<Book>> SearchAsync(string? searchString, string? bookGenre, int? year)
+    public async Task<PaginatedList<Book>> SearchAsync(string? searchString, string? bookGenre, int? year, string? sortOrder, int pageNumber, int pageSize)
     {
+        if(pageNumber < 1)
+        {
+            pageNumber = 1;
+        }
         var books = from m in _context.Books
                         select m;
 
@@ -56,7 +60,23 @@ public class BookService : IBookService
         {
             books = books.Where(x => x.PublishedYear == year);
         }
-        return await books.ToListAsync();
+
+        switch (sortOrder)
+        {
+            case "title_desc":
+                books = books.OrderByDescending(s => s.Title);
+                break;
+            case "year":
+                books = books.OrderBy(s => s.PublishedYear).ThenBy(s => s.Title);
+                break;
+            case "year_desc":
+                books = books.OrderByDescending(s => s.PublishedYear).ThenBy(s => s.Title);
+                break;
+            default:
+                books = books.OrderBy(s => s.Title);
+                break;
+        }
+        return await PaginatedList<Book>.CreateAsync(books.AsNoTracking(), pageNumber, pageSize);
     }
 
     public async Task<Book?> GetByIdAsync(int id)

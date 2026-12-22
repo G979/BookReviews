@@ -10,6 +10,7 @@ namespace BookReviews.Web.Controllers
     public class BooksController : Controller
     {
         private readonly IBookService _books;
+        private const int PageSize = 5;
 
         public BooksController(IBookService books)
         {
@@ -17,10 +18,10 @@ namespace BookReviews.Web.Controllers
         }
 
         // GET: Books
-        public async Task<IActionResult> Index(string? bookGenre, string? searchString, int? year)
+        public async Task<IActionResult> Index(string? bookGenre, string? searchString, int? year,string? sortOrder, int? pageNumber)
         {
             var genres = await _books.GetGenresAsync();
-            var books = await _books.SearchAsync(searchString, bookGenre, year);
+            var books = await _books.SearchAsync(searchString, bookGenre, year,sortOrder, pageNumber?? 1, PageSize);
 
             var bookGenreVM = new BookGenreViewModel
             {
@@ -28,7 +29,8 @@ namespace BookReviews.Web.Controllers
                 Books = books,
                 BookGenre = bookGenre,
                 SearchString = searchString,
-                Year = year
+                Year = year,
+                SortOrder = sortOrder
             };
             return View(bookGenreVM);
         }
