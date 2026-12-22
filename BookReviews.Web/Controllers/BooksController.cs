@@ -65,14 +65,22 @@ namespace BookReviews.Web.Controllers
         [HttpPost]
         [Authorize(Roles = AppRoles.Admin)]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create([Bind("Id,Title,Author,PublishedYear,Genre")] Book book)
+        public async Task<IActionResult> Create(BookFormViewModel input)
+
         {
             if (ModelState.IsValid)
             {
+                var book = new Book
+                {
+                    Title = input.Title,
+                    Author = input.Author,
+                    PublishedYear = input.PublishedYear,
+                    Genre = input.Genre
+                };
                 await _books.CreateAsync(book);
                 return RedirectToAction(nameof(Index));
             }
-            return View(book);
+            return View(input);
         }
 
         // GET: Books/Edit/5
@@ -89,7 +97,14 @@ namespace BookReviews.Web.Controllers
             {
                 return NotFound();
             }
-            return View(book);
+            var input = new BookFormViewModel 
+            { 
+                Title = book.Title,
+                Author = book.Author,
+                PublishedYear = book.PublishedYear,
+                Genre = book.Genre
+            };
+            return View(input);
         }
 
         // POST: Books/Edit/5
@@ -98,19 +113,21 @@ namespace BookReviews.Web.Controllers
         [HttpPost]
         [Authorize(Roles = AppRoles.Admin)]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, [Bind("Id,Title,Author,PublishedYear,Genre")] Book book)
+        public async Task<IActionResult> Edit(int id, BookFormViewModel input)
         {
-            if (id != book.Id)
-            {
-                return NotFound();
-            }
-
             if (ModelState.IsValid)
             {
+                var book = new Book
+                {
+                    Title = input.Title,
+                    Author = input.Author,
+                    PublishedYear = input.PublishedYear,
+                    Genre = input.Genre
+                };
                 if (!await _books.UpdateAsync(id, book)) return NotFound();
                 return RedirectToAction(nameof(Index));
             }
-            return View(book);
+            return View(input);
         }
 
         // GET: Books/Delete/5
