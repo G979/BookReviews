@@ -22,5 +22,7 @@ public class Book
     [Required]
     [StringLength(30)]
     public string? Genre { get; set; }
+    public List<Review> Reviews { get; set; } = new();
+
 
 }

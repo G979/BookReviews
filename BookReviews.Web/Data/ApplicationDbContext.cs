@@ -8,4 +8,6 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
 {
 
 public DbSet<BookReviews.Web.Models.Book> Books { get; set; } = default!;
+public DbSet<Review> Reviews { get; set; } = default!;
+
 }
